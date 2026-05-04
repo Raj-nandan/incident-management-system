@@ -6,7 +6,13 @@ export class IngestionController {
   constructor(private readonly ingestionService: IngestionService) {}
 
   @Post()
-  async receiveSignal(@Body() payload: any) {
-    return this.ingestionService.ingestSignal(payload);
+  async ingestSignal(@Body() body: any) {
+    console.log("body : ",body);
+    await this.ingestionService.ingestSignal(body);
+
+    return {
+      status: 'received',
+      data: body,
+    };
   }
 }

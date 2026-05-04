@@ -10,7 +10,8 @@ export class ProcessorService implements OnModuleInit {
   }
 
   async startConsumer() {
-    const redis = this.redisService.getClient();
+    // Duplicate the client because XREAD BLOCK will block the connection
+    const redis = this.redisService.getClient().duplicate();
 
     const stream = 'signals_stream';
 
