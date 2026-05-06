@@ -1,0 +1,69 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "debian-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum IncidentStatus {
+  OPEN
+  INVESTIGATING
+  RESOLVED
+  CLOSED
+}
+
+enum Severity {
+  P0
+  P1
+  P2
+  P3
+}
+
+enum RootCauseCategory {
+  INFRASTRUCTURE
+  CODE_BUG
+  CONFIGURATION
+  DEPENDENCY_FAILURE
+  CAPACITY
+  SECURITY
+  UNKNOWN
+}
+
+model Incident {
+  id          String         @id @default(uuid())
+  componentId String
+  status      IncidentStatus @default(OPEN)
+  severity    Severity       @default(P2)
+  title       String
+  description String?
+  mttr        Int?
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+  closedAt    DateTime?
+
+  rca         RcaRecord?
+
+  @@index([componentId])
+  @@index([status])
+  @@index([severity])
+}
+
+model RcaRecord {
+  id                String            @id @default(uuid())
+  incidentId        String            @unique
+  incident          Incident          @relation(fields: [incidentId], references: [id])
+  startTime         DateTime
+  endTime           DateTime
+  rootCauseCategory RootCauseCategory
+  fixApplied        String
+  preventionSteps   String
+  submittedAt       DateTime          @default(now())
+
+  @@index([incidentId])
+}
